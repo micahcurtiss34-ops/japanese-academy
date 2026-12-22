@@ -485,10 +485,43 @@ const courseData={
   {q:"What does お腹が空いています express?",a:["I am thirsty","I am hungry","I am sleepy","I am busy"],c:1}
  ]}
 };
+// Expanded kana diagnostics: test every basic character, then voiced sounds and combinations.
+const kanaRows = [
+ ['あ','い','う','え','お'],['か','き','く','け','こ'],['さ','し','す','せ','そ'],
+ ['た','ち','つ','て','と'],['な','に','ぬ','ね','の'],['は','ひ','ふ','へ','ほ'],
+ ['ま','み','む','め','も'],['や','ゆ','よ'],['ら','り','る','れ','ろ'],['わ','を','ん']
+];
+const kanaSounds = [
+ ['a','i','u','e','o'],['ka','ki','ku','ke','ko'],['sa','shi','su','se','so'],
+ ['ta','chi','tsu','te','to'],['na','ni','nu','ne','no'],['ha','hi','fu','he','ho'],
+ ['ma','mi','mu','me','mo'],['ya','yu','yo'],['ra','ri','ru','re','ro'],['wa','o','n']
+];
+function makeKanaQuestions(script){
+ const chars=kanaRows.flat(), sounds=kanaSounds.flat();
+ const questions=chars.map((ch,i)=>{
+  const ids=[i,(i+1)%sounds.length,(i+7)%sounds.length,(i+13)%sounds.length];
+  const opts=ids.map(n=>sounds[n]);
+  const correct=opts.indexOf(sounds[i]);
+  return {q:`Read ${ch} aloud. Which sound does it represent?`,a:opts,c:correct};
+ });
+ const voiced = script==='hiragana'
+  ? [['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go'],['ざ','za'],['じ','ji'],['ず','zu'],['ぜ','ze'],['ぞ','zo'],['だ','da'],['ぢ','ji'],['づ','zu'],['で','de'],['ど','do'],['ば','ba'],['び','bi'],['ぶ','bu'],['べ','be'],['ぼ','bo'],['ぱ','pa'],['ぴ','pi'],['ぷ','pu'],['ぺ','pe'],['ぽ','po']]
+  : [['ガ','ga'],['ギ','gi'],['グ','gu'],['ゲ','ge'],['ゴ','go'],['ザ','za'],['ジ','ji'],['ズ','zu'],['ゼ','ze'],['ゾ','zo'],['ダ','da'],['ヂ','ji'],['ヅ','zu'],['デ','de'],['ド','do'],['バ','ba'],['ビ','bi'],['ブ','bu'],['ベ','be'],['ボ','bo'],['パ','pa'],['ピ','pi'],['プ','pu'],['ペ','pe'],['ポ','po']];
+ voiced.forEach(([ch,sound],i)=>{const distract=[voiced[(i+1)%voiced.length][1],voiced[(i+5)%voiced.length][1],voiced[(i+9)%voiced.length][1]];const a=[sound,...distract];const shift=(i*7)%4;const shuffled=a.map((_,j)=>a[(j+shift)%4]);questions.push({q:`Read ${ch} aloud. Which sound does it represent?`,a:shuffled,c:shuffled.indexOf(sound)});});
+ const combos=script==='hiragana'?['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ','にゃ','ひゃ','みゅ','りょ']:['キャ','キュ','キョ','シャ','シュ','ショ','チャ','チュ','チョ','ニャ','ヒャ','ミュ','リョ'];
+ const comboSounds=['kya','kyu','kyo','sha','shu','sho','cha','chu','cho','nya','hya','myu','ryo'];
+ combos.forEach((ch,i)=>{const a=[comboSounds[i],comboSounds[(i+1)%13],comboSounds[(i+4)%13],comboSounds[(i+8)%13]];questions.push({q:`Read ${ch} as one combined sound. Which is it?`,a,c:0});});
+ return questions;
+}
+courseData.hiragana.questions=makeKanaQuestions('hiragana');
+courseData.katakana.questions=makeKanaQuestions('katakana');
+courseData.hiragana.summary='Test all 46 basic characters, voiced sounds, and contracted combinations.';
+courseData.katakana.summary='Test all 46 basic characters, voiced sounds, and contracted combinations.';
 let activePlacement=null;
-function placementRecommendation(id,score){
- if(id==="hiragana") return score>=4?"Move into reading fluency and speed practice.":score>=2?"Review the characters you missed, then practice reading short words.":"Begin with a structured hiragana refresher and rebuild character recognition.";
- if(id==="katakana") return score>=4?"Practice longer loanwords and reading in context.":score>=2?"Review the basic chart and confusing character pairs.":"Begin at the first katakana unit and learn the full character set step by step.";
+function placementRecommendation(id,score,total){
+ const pct=score/total*100;
+ if(id==="hiragana") return pct>=90?"Your character recognition is strong. Move into reading fluency and speed practice.":pct>=65?"Review the character groups and sounds you missed, then practice short words.":"Begin with a structured hiragana refresher and rebuild character recognition group by group.";
+ if(id==="katakana") return pct>=90?"Your katakana recognition is strong. Practice longer loanwords and reading in context.":pct>=65?"Review the basic chart, voiced sounds, and confusing character pairs.":"Begin at the first katakana unit and learn the full character set step by step.";
  if(id==="kanji") return score>=4?"Begin with common beginner compounds and readings.":score>=2?"Start with basic kanji and reinforce meaning recognition.":"Start at Unit 1: basic kanji, stroke order, meanings, and readings.";
  if(id==="grammar") return score>=4?"Your basics look steady. We'll review briefly, then introduce the next grammar patterns.":score>=2?"Reinforce the particles and verb forms you missed before moving forward.":"Start with a guided review of particles and core sentence patterns.";
  return score>=4?"Build into short passages and expand vocabulary in context.":score>=2?"Review common words and practice reading simple sentences.":"Begin with everyday vocabulary and supported sentence reading.";
@@ -501,7 +534,7 @@ function renderCourses(){
 function startPlacement(id){
  activePlacement=id;const c=courseData[id];const old=state.placements[id];
  const area=document.getElementById("placementArea");
- area.innerHTML=`<div class="assessment-panel"><div class="eyebrow">PLACEMENT ASSESSMENT · ${c.name.toUpperCase()}</div><h2>${c.name}</h2><p class="empty">Five questions · Untimed · Not graded. Choose the best answer for each question. You can take this at your own pace.</p>${c.questions.map((q,i)=>`<div class="assessment-question"><h4>${i+1}. ${q.q}</h4>${q.a.map((a,j)=>`<label><input type="radio" name="placement-${id}-${i}" value="${j}"> ${a}</label>`).join("")}</div>`).join("")}<button class="action" id="submitPlacement">Submit placement assessment</button> <button class="action secondary" id="cancelPlacement">Close</button><div id="placementFeedback" class="feedback" aria-live="polite"></div></div>`;
+ area.innerHTML=`<div class="assessment-panel"><div class="eyebrow">PLACEMENT ASSESSMENT · ${c.name.toUpperCase()}</div><h2>${c.name}</h2><p class="empty">${c.questions.length} questions · Untimed · Not graded. This checks the full character set, voiced sounds, and combinations. You can take it at your own pace.</p>${c.questions.map((q,i)=>`<div class="assessment-question"><h4>${i+1}. ${q.q}</h4>${q.a.map((a,j)=>`<label><input type="radio" name="placement-${id}-${i}" value="${j}"> ${a}</label>`).join("")}</div>`).join("")}<button class="action" id="submitPlacement">Submit placement assessment</button> <button class="action secondary" id="cancelPlacement">Close</button><div id="placementFeedback" class="feedback" aria-live="polite"></div></div>`;
  document.getElementById("submitPlacement").addEventListener("click",()=>submitPlacement(id));
  document.getElementById("cancelPlacement").addEventListener("click",()=>{area.innerHTML="";activePlacement=null;});
  area.scrollIntoView({behavior:"smooth",block:"start"});
@@ -511,10 +544,11 @@ function submitPlacement(id){
  c.questions.forEach((q,i)=>{const selected=document.querySelector(`input[name="placement-${id}-${i}"]:checked`);if(selected){answered++;if(Number(selected.value)===q.c)score++;}});
  const feedback=document.getElementById("placementFeedback");
  if(answered!==c.questions.length){feedback.textContent=`You've answered ${answered} of ${c.questions.length}. Please answer every question before submitting.`;return;}
- const band=score>=4?"Ready to advance":score>=2?"Needs some review":"Begin with foundations";
- const recommendation=placementRecommendation(id,score);
+ const pct=score/c.questions.length*100;
+ const band=pct>=90?"Strong recognition":pct>=65?"Developing recognition":"Foundation review recommended";
+ const recommendation=placementRecommendation(id,score,c.questions.length);
  state.placements[id]={score,total:c.questions.length,band,recommendation,completedAt:new Date().toISOString()};save();
- feedback.innerHTML=`<strong>Placement recorded: ${score}/${c.questions.length} · ${band}</strong><p>${recommendation}</p><p class="empty">This result sets a suggested starting point only. It does not affect your grade.</p>`;
+ feedback.innerHTML=`<strong>Placement recorded: ${score}/${c.questions.length} (${Math.round(pct)}%) · ${band}</strong><p>${recommendation}</p><p class="empty">This result sets a suggested starting point only. It does not affect your grade.</p>`;
  document.getElementById("submitPlacement").disabled=true;
  renderCourses();
 }
