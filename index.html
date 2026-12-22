@@ -125,7 +125,8 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
     <button class="nav" data-page="exams"><span class="ico">✎</span>Examinations</button>
     <button class="nav" data-page="grades"><span class="ico">▥</span>Gradebook</button>
     <button class="nav" data-page="vocabulary"><span class="ico">文</span>Vocabulary</button>
-     <button class="nav" data-page="schedule"><span class="ico">▦</span>Schedule &amp; Attendance</button>
+    <button class="nav" data-page="schedule"><span class="ico">▦</span>Schedule</button>
+    <button class="nav" data-page="attendance"><span class="ico">☑</span>Attendance</button>
   </div>
   <div class="sidebar-bottom">日本語アカデミー<br>Learn a little every day.<br><br>Academic Year 2026–2027</div>
 </aside>
@@ -180,6 +181,10 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
   <p class="empty">Your regular school week. Each class is designed for approximately 15–20 minutes of focused study.</p>
   <div class="schedule-grid" id="scheduleGrid"></div>
  </div>
+ <div class="notice">School runs Monday through Friday. Weekends are optional review days. Each class follows a simple routine: instruction, classwork, homework, and review.</div>
+</section>
+
+<section class="page" id="attendance">
  <div class="section-head"><h2>Daily attendance</h2><span class="pill">STUDENT RECORD</span></div>
  <div class="content-grid">
   <div class="card">
@@ -309,7 +314,9 @@ const titles={
  assignments:["Assignments","Your homework and independent practice."],
  exams:["Examinations","Test your knowledge and track your results."],
  grades:["Gradebook","Your academic performance and exam history."],
- vocabulary:["Vocabulary","Words and expressions from your classes."]
+ vocabulary:["Vocabulary","Words and expressions from your classes."],
+ schedule:["Schedule","Your weekly timetable and school subjects."],
+ attendance:["Attendance","Your daily check-ins and attendance history."]
 };
 function go(page){
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));
