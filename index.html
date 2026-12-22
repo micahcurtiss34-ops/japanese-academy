@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japanese Academy | Student Portal</title>
+<style>
+:root {
+  --bg:#f5f7fb; --surface:#fff; --ink:#20283a; --muted:#778198;
+  --line:#e7eaf1; --primary:#5269c9; --soft:#edf0ff;
+  --green:#258568; --green-soft:#e7f5ef; --gold:#b47a27;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif}
+button {font:inherit;cursor:pointer}
+.app {display:flex;min-height:100vh}
+.sidebar {width:245px;background:#fff;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;flex-shrink:0}
+.brand {display:flex;align-items:center;gap:11px;padding:0 9px 30px}
+.logo {width:39px;height:39px;border-radius:12px;background:var(--primary);color:white;display:grid;place-items:center;font-size:21px}
+.brand strong {display:block;font-size:15px}
+.brand small {color:var(--muted);font-size:10px;letter-spacing:1px}
+.nav-label {font-size:10px;letter-spacing:1.4px;color:#a0a7b6;font-weight:700;padding:13px 10px 8px}
+.nav {border:0;background:transparent;color:#667087;text-align:left;padding:12px 13px;border-radius:10px;margin:2px 0;display:flex;align-items:center;gap:12px;font-size:13px;width:100%}
+.nav:hover,.nav.active {background:var(--soft);color:var(--primary);font-weight:650}
+.nav .ico {font-size:17px;width:20px;text-align:center}
+.sidebar-bottom {margin-top:auto;padding:15px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.7}
+.main {flex:1;min-width:0;padding:30px 4.5%;max-width:1500px;margin:0 auto}
+.topbar {display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:12px}
+.eyebrow {font-size:11px;color:var(--muted);letter-spacing:1.5px;font-weight:700}
+h1 {font-size:27px;margin:7px 0 4px;letter-spacing:-.7px}
+.subtitle {color:var(--muted);font-size:13px}
+.student {background:white;border:1px solid var(--line);border-radius:30px;padding:8px 13px;display:flex;align-items:center;gap:9px;font-size:12px}
+.avatar {width:30px;height:30px;background:var(--soft);color:var(--primary);border-radius:50%;display:grid;place-items:center;font-weight:700}
+.page {display:none}.page.active {display:block}
+.welcome {background:linear-gradient(115deg,#465db9,#7888dc);color:white;border-radius:18px;padding:27px 30px;margin-bottom:22px;position:relative;overflow:hidden}
+.welcome:after {content:"日本語";position:absolute;right:30px;top:15px;font-size:62px;opacity:.13;font-weight:800}
+.welcome h2 {font-size:22px;margin:0 0 7px}
+.welcome p {font-size:13px;opacity:.88;margin:0;max-width:440px;line-height:1.6}
+.welcome .tag {font-size:10px;letter-spacing:1.4px;opacity:.8;margin-bottom:12px}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.card {background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px}
+.stat-label {font-size:11px;color:var(--muted)}
+.stat-value {font-size:25px;font-weight:750;margin:9px 0 3px}
+.stat-note {font-size:10px;color:var(--muted)}
+.section-head {display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px}
+.section-head h2 {font-size:16px;margin:0}
+.link {border:0;background:transparent;color:var(--primary);font-size:12px;font-weight:650}
+.content-grid {display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
+.course {display:flex;align-items:center;gap:14px}
+.course-icon {width:46px;height:46px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.course h3 {font-size:14px;margin:0 0 5px}.course p {font-size:11px;color:var(--muted);margin:0}
+.progress {height:7px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:15px 0 7px}
+.progress span {display:block;height:100%;background:var(--primary);border-radius:20px;width:0}
+.progress-meta {display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.task {display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.task:last-child {border:0}
+.task input {accent-color:var(--primary);width:16px;height:16px}
+.task.done span {text-decoration:line-through;color:#9ba2b0}
+.pill {font-size:10px;padding:5px 9px;border-radius:20px;background:var(--soft);color:var(--primary);white-space:nowrap}
+.pill.green {background:var(--green-soft);color:var(--green)}
+.lesson-card {margin-bottom:13px}
+.lesson-card h3 {margin:0 0 7px;font-size:15px}
+.lesson-card p {color:var(--muted);font-size:12px;line-height:1.65}
+.action {background:var(--primary);color:white;border:0;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:650}
+.action.secondary {background:var(--soft);color:var(--primary)}
+.action:disabled {opacity:.5;cursor:not-allowed}
+.lesson-box {background:white;border:1px solid var(--line);border-radius:15px;padding:22px;margin:14px 0}
+.lesson-box h3 {margin-top:0}
+.jp {font-size:24px;font-weight:650;letter-spacing:2px}
+.translation {color:var(--muted);font-size:12px;margin-top:5px}
+.example {background:#f7f8fc;padding:13px 15px;border-radius:10px;margin:12px 0}
+.example strong {font-size:16px}
+.example p {font-size:12px;color:var(--muted);margin:5px 0 0}
+.question {border:1px solid var(--line);border-radius:13px;padding:17px;margin:13px 0;background:white}
+.question p {font-weight:650;font-size:13px}
+.option {display:block;padding:9px 11px;margin:7px 0;border:1px solid var(--line);border-radius:8px;font-size:12px;cursor:pointer}
+.option:has(input:checked) {border-color:var(--primary);background:var(--soft)}
+.option input {accent-color:var(--primary);margin-right:8px}
+.feedback {font-size:12px;margin-top:12px;line-height:1.6}
+.table-wrap {overflow-x:auto;background:white;border:1px solid var(--line);border-radius:13px}
+table {border-collapse:collapse;width:100%;font-size:12px;min-width:430px}
+th,td {padding:14px;text-align:left;border-bottom:1px solid var(--line)}
+th {color:var(--muted);font-size:10px;letter-spacing:1px}
+.empty {color:var(--muted);font-size:13px;line-height:1.7}
+.notice {background:#fff8e9;border:1px solid #f1e5c9;border-radius:11px;padding:13px;color:#856329;font-size:11px;line-height:1.6}
+.mobile-menu {display:none}
+@media(max-width:850px) {
+ .sidebar {width:205px}.main {padding:24px 22px}.stats {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:620px) {
+ .app {display:block}.sidebar {width:100%;padding:12px;display:block;border-right:0;border-bottom:1px solid var(--line)}
+ .brand {padding:0 5px 10px}.sidebar .nav-label,.sidebar-bottom {display:none}
+ .navs {display:flex;overflow-x:auto;gap:4px}.nav {width:auto;white-space:nowrap;padding:9px 11px}
+ .main {padding:20px 15px}.topbar {margin-bottom:20px}h1 {font-size:23px}
+ .student {font-size:0}.student .avatar {font-size:12px}
+ .welcome {padding:22px}.welcome:after {right:12px;font-size:43px}
+ .content-grid {grid-template-columns:1fr}.stats {gap:9px}.card {padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">あ</div>
+    <div><strong>Japanese Academy</strong><small>STUDENT PORTAL</small></div>
+  </div>
+  <div class="nav-label">STUDENT MENU</div>
+  <div class="navs">
+    <button class="nav active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+    <button class="nav" data-page="lessons"><span class="ico">▤</span>My Lessons</button>
+    <button class="nav" data-page="assignments"><span class="ico">☑</span>Assignments</button>
+    <button class="nav" data-page="exams"><span class="ico">✎</span>Examinations</button>
+    <button class="nav" data-page="grades"><span class="ico">▥</span>Gradebook</button>
+    <button class="nav" data-page="vocabulary"><span class="ico">文</span>Vocabulary</button>
+  </div>
+  <div class="sidebar-bottom">日本語アカデミー<br>Learn a little every day.<br><br>Academic Year 2026–2027</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div><div class="eyebrow">STUDENT PORTAL / 2026–2027</div><h1 id="pageTitle">Dashboard</h1><div class="subtitle" id="pageSubtitle">Your learning journey starts here.</div></div>
+ <div class="student"><div class="avatar">S</div><span>Student</span></div>
+</header>
+
+<section class="page active" id="dashboard">
+ <div class="welcome">
+  <div class="tag">WELCOME TO YOUR SCHOOL</div>
+  <h2>こんにちは！ Welcome back.</h2>
+  <p>Your Japanese journey begins here. Build your skills one lesson, one assignment, and one day at a time.</p>
+ </div>
+ <div class="stats">
+  <div class="card"><div class="stat-label">CURRENT GRADE</div><div class="stat-value">01</div><div class="stat-note">Japanese Foundations</div></div>
+  <div class="card"><div class="stat-label">LESSONS COMPLETED</div><div class="stat-value" id="lessonCount">0</div><div class="stat-note">Keep moving forward</div></div>
+  <div class="card"><div class="stat-label">ASSIGNMENTS DONE</div><div class="stat-value" id="assignmentCount">0</div><div class="stat-note">Your homework progress</div></div>
+  <div class="card"><div class="stat-label">EXAM AVERAGE</div><div class="stat-value" id="examAverage">—</div><div class="stat-note">Based on completed exams</div></div>
+ </div>
+ <div class="content-grid">
+  <div>
+   <div class="section-head"><h2>Your current course</h2><button class="link" data-go="lessons">View course →</button></div>
+   <div class="card">
+    <div class="course"><div class="course-icon">あ</div><div><h3>Japanese Foundations</h3><p>Grade 1 · Unit 1 · Beginner</p></div></div>
+    <div class="progress"><span id="courseProgress"></span></div>
+    <div class="progress-meta"><span id="progressText">0% complete</span><span>Grade 1</span></div>
+   </div>
+   <div class="section-head"><h2>Continue learning</h2></div>
+   <div class="card lesson-card">
+    <span class="pill">UNIT 1 · LESSON 1</span>
+    <h3 style="margin-top:12px">Getting to know Japanese</h3>
+    <p>Discover the writing systems, learn how Japanese sounds work, and begin reading your first characters.</p>
+    <button class="action" data-go="lessons">Open lesson →</button>
+   </div>
+  </div>
+  <div>
+   <div class="section-head"><h2>Assignment checklist</h2><button class="link" data-go="assignments">View all →</button></div>
+   <div class="card" id="dashboardTasks"></div>
+   <div class="section-head"><h2>School announcement</h2></div>
+   <div class="notice">Welcome to Japanese Academy! Complete your foundation lessons and placement activities before moving into the next unit.</div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="lessons">
+ <div class="section-head"><h2>Grade 1 · Japanese Foundations</h2><span class="pill">IN PROGRESS</span></div>
+ <div class="card lesson-card">
+  <span class="pill">UNIT 1</span>
+  <h3 style="margin-top:12px">The foundations of Japanese</h3>
+  <p>Before building sentences, you'll learn how Japanese is written and how its sounds work. This course will introduce hiragana, katakana, vocabulary, and beginner grammar step by step.</p>
+ </div>
+ <div class="lesson-box">
+  <div class="eyebrow">LESSON 1 · INTRODUCTION</div>
+  <h2>Getting to know Japanese</h2>
+  <p class="empty">Japanese uses three main writing systems. Each has a different job.</p>
+  <div class="example"><strong>ひらがな — Hiragana</strong><p>The basic phonetic script. Used for native Japanese words and grammar endings.</p></div>
+  <div class="example"><strong>カタカナ — Katakana</strong><p>Another phonetic script, commonly used for foreign words and names.</p></div>
+  <div class="example"><strong>漢字 — Kanji</strong><p>Characters that represent meanings and are used throughout Japanese writing.</p></div>
+  <h3>Your first useful phrases</h3>
+  <div class="example"><strong>こんにちは</strong><p>Hello / Good afternoon</p></div>
+  <div class="example"><strong>ありがとう</strong><p>Thank you</p></div>
+  <div class="example"><strong>はい</strong><p>Yes</p></div>
+  <div class="example"><strong>いいえ</strong><p>No</p></div>
+  <div class="notice">Learning approach: We'll use Japanese script with English explanations. No romaji is required. You'll practice reading and writing gradually.</div>
+  <div style="margin-top:18px"><button class="action" id="completeLesson">Mark lesson complete</button><p class="empty" id="lessonMessage"></p></div>
+ </div>
+ <div class="lesson-box">
+  <div class="eyebrow">UP NEXT</div>
+  <h3>Lesson 2 · Hiragana: Your first characters</h3>
+  <p class="empty">We'll learn the first row of hiragana, practice recognizing characters, and complete a short reading exercise.</p>
+  <span class="pill">LOCKED UNTIL LESSON 1</span>
+ </div>
+</section>
+
+<section class="page" id="assignments">
+ <div class="section-head"><h2>Your homework</h2><span class="pill">GRADE 1</span></div>
+ <div class="card">
+  <p class="empty">Complete each task as you finish it. Your checklist is saved in this browser.</p>
+  <div id="taskList"></div>
+ </div>
+ <div class="section-head"><h2>Submission guidelines</h2></div>
+ <div class="notice">For written assignments, you can write your answers in your notebook. In a future version, we'll add a submission area with teacher-style feedback and scoring.</div>
+</section>
+
+<section class="page" id="exams">
+ <div class="section-head"><h2>Foundation assessment</h2><span class="pill">PRACTICE EXAM</span></div>
+ <div class="card">
+  <h3>Japanese Foundations · Diagnostic Quiz</h3>
+  <p class="empty">Test what you already know. This is a practice assessment, not a final grade. Choose one answer for each question.</p>
+  <div id="quiz"></div>
+  <button class="action" id="submitQuiz">Submit examination</button>
+  <div id="quizResult" class="feedback"></div>
+ </div>
+</section>
+
+<section class="page" id="grades">
+ <div class="section-head"><h2>Academic record</h2><span class="pill">GRADE 1</span></div>
+ <div class="card" style="margin-bottom:15px">
+  <div class="stat-label">CURRENT EXAM AVERAGE</div>
+  <div class="stat-value" id="gradeAverage">—</div>
+  <div class="stat-note">Your completed assessment scores</div>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>ASSESSMENT</th><th>TYPE</th><th>SCORE</th><th>STATUS</th></tr></thead><tbody id="gradeRows"><tr><td colspan="4">No assessments completed yet.</td></tr></tbody></table></div>
+ <p class="empty">Your gradebook updates when you complete an examination.</p>
+</section>
+
+<section class="page" id="vocabulary">
+ <div class="section-head"><h2>Vocabulary bank</h2><span class="pill">FOUNDATION WORDS</span></div>
+ <div class="card">
+  <p class="empty">Your growing collection of Japanese words. We'll expand this with every unit.</p>
+  <div class="table-wrap"><table><thead><tr><th>JAPANESE</th><th>ENGLISH</th><th>TOPIC</th></tr></thead><tbody>
+   <tr><td>水</td><td>Water</td><td>Everyday</td></tr>
+   <tr><td>本</td><td>Book</td><td>Everyday</td></tr>
+   <tr><td>学校</td><td>School</td><td>Places</td></tr>
+   <tr><td>家</td><td>Home / House</td><td>Places</td></tr>
+   <tr><td>今日</td><td>Today</td><td>Time</td></tr>
+   <tr><td>明日</td><td>Tomorrow</td><td>Time</td></tr>
+   <tr><td>毎日</td><td>Every day</td><td>Time</td></tr>
+   <tr><td>食べます</td><td>Eat</td><td>Verbs</td></tr>
+   <tr><td>飲みます</td><td>Drink</td><td>Verbs</td></tr>
+   <tr><td>読みます</td><td>Read</td><td>Verbs</td></tr>
+  </tbody></table></div>
+ </div>
+</section>
+</main>
+</div>
+
+<script>
+const defaults = {
+  tasks:[false,false,false,false],
+  lesson:false,
+  exams:[]
+};
+let saved;
+try { saved=JSON.parse(localStorage.getItem("ja-school-progress")||"null"); } catch(e) { saved=null; }
+const state={...defaults,...(saved||{})};
+function save(){localStorage.setItem("ja-school-progress",JSON.stringify(state));updateDashboard();}
+const tasks=[
+ "Learn what hiragana, katakana, and kanji are.",
+ "Practice reading the four introductory phrases.",
+ "Write こんにちは and ありがとう five times each.",
+ "Complete the Foundation Diagnostic Quiz."
+];
+const titles={
+ dashboard:["Dashboard","Your learning journey starts here."],
+ lessons:["My Lessons","Your classes, units, and learning materials."],
+ assignments:["Assignments","Your homework and independent practice."],
+ exams:["Examinations","Test your knowledge and track your results."],
+ grades:["Gradebook","Your academic performance and exam history."],
+ vocabulary:["Vocabulary","Words and expressions from your classes."]
+};
+function go(page){
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));
+ document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
+ document.getElementById("pageTitle").textContent=titles[page][0];
+ document.getElementById("pageSubtitle").textContent=titles[page][1];
+ window.scrollTo(0,0);
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function renderTasks(){
+ const html=tasks.map((t,i)=>`<label class="task ${state.tasks[i]?"done":""}"><input type="checkbox" data-task="${i}" ${state.tasks[i]?"checked":""}><span>${t}</span></label>`).join("");
+ document.getElementById("taskList").innerHTML=html;
+ document.getElementById("dashboardTasks").innerHTML=html;
+ document.querySelectorAll("[data-task]").forEach(c=>c.addEventListener("change",e=>{
+  state.tasks[Number(e.target.dataset.task)]=e.target.checked;save();renderTasks();
+ }));
+}
+function updateDashboard(){
+ const done=state.tasks.filter(Boolean).length;
+ document.getElementById("assignmentCount").textContent=done+"/4";
+ document.getElementById("lessonCount").textContent=state.lesson?"1":"0";
+ const pct=Math.round(((done+(state.lesson?1:0))/5)*100);
+ document.getElementById("courseProgress").style.width=pct+"%";
+ document.getElementById("progressText").textContent=pct+"% complete";
+ const avg=state.exams.length?Math.round(state.exams.reduce((a,b)=>a+b.score,0)/state.exams.length)+"%":"—";
+ document.getElementById("examAverage").textContent=avg;
+ document.getElementById("gradeAverage").textContent=avg;
+ document.getElementById("gradeRows").innerHTML=state.exams.length?state.exams.map(e=>`<tr><td>${e.name}</td><td>Quiz</td><td>${e.score}%</td><td><span class="pill green">Completed</span></td></tr>`).join(""):'<tr><td colspan="4">No assessments completed yet.</td></tr>';
+}
+document.getElementById("completeLesson").addEventListener("click",()=>{
+ state.lesson=true;save();
+ document.getElementById("completeLesson").textContent="Lesson completed ✓";
+ document.getElementById("lessonMessage").textContent="Great work! Your lesson has been recorded.";
+});
+const questions=[
+ {q:"Which writing system is commonly used for foreign words?",a:["Hiragana","Katakana","Kanji"],correct:1},
+ {q:"What does 水 mean?",a:["Book","Water","School"],correct:1},
+ {q:"What does 明日 mean?",a:["Today","Every day","Tomorrow"],correct:2},
+ {q:"Which sentence means 'I drink water'?",a:["水を飲みます。","本を読みます。","学校へ行きます。"],correct:0},
+ {q:"What does ありがとう mean?",a:["Hello","Thank you","Goodbye"],correct:1}
+];
+document.getElementById("quiz").innerHTML=questions.map((q,i)=>`<div class="question"><p>${i+1}. ${q.q}</p>${q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}">${a}</label>`).join("")}</div>`).join("");
+document.getElementById("submitQuiz").addEventListener("click",()=>{
+ let score=0,answered=0;
+ questions.forEach((q,i)=>{
+  const choice=document.querySelector(`input[name="q${i}"]:checked`);
+  if(choice){answered++;if(Number(choice.value)===q.correct)score++;}
+ });
+ const result=document.getElementById("quizResult");
+ if(answered!==questions.length){result.textContent=`You've answered ${answered} of ${questions.length} questions. Finish all questions before submitting.`;return;}
+ const percent=Math.round(score/questions.length*100);
+ state.exams.push({name:"Foundation Diagnostic Quiz",score:percent});
+ state.tasks[3]=true;
+ save();renderTasks();
+ result.innerHTML=`<strong>Assessment submitted: ${score}/${questions.length} (${percent}%).</strong><br>${percent>=80?"Excellent work! You're building a strong foundation.":percent>=60?"Good effort! Review the lesson and keep practicing.":"That's what practice is for. Review the lesson and try again next time."}<br>Your result has been added to your gradebook.`;
+ document.getElementById("submitQuiz").disabled=true;
+});
+renderTasks();
+updateDashboard();
+if(state.lesson){
+ document.getElementById("completeLesson").textContent="Lesson completed ✓";
+ document.getElementById("lessonMessage").textContent="Great work! Your lesson has been recorded.";
+}
+</script>
+</body>
+</html>
