@@ -84,6 +84,17 @@ th,td {padding:14px;text-align:left;border-bottom:1px solid var(--line)}
 th {color:var(--muted);font-size:10px;letter-spacing:1px}
 .empty {color:var(--muted);font-size:13px;line-height:1.7}
 .notice {background:#fff8e9;border:1px solid #f1e5c9;border-radius:11px;padding:13px;color:#856329;font-size:11px;line-height:1.6}
+.schedule-grid {display:grid;grid-template-columns:repeat(5,minmax(125px,1fr));gap:10px}
+.schedule-day {background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:145px}
+.schedule-day.today {border:2px solid var(--primary);background:#f8f9ff}
+.schedule-day h3 {font-size:12px;margin:0 0 12px}
+.schedule-day strong {font-size:12px;display:block;margin-bottom:6px}
+.schedule-day p {font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+.attendance-number {font-size:27px;font-weight:750;margin:8px 0}
+.history-row {display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}
+.history-row:last-child {border:0}
+@media(max-width:900px){.schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.schedule-grid{grid-template-columns:1fr}}
 .mobile-menu {display:none}
 @media(max-width:850px) {
  .sidebar {width:205px}.main {padding:24px 22px}.stats {grid-template-columns:repeat(2,1fr)}
@@ -114,6 +125,7 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
     <button class="nav" data-page="exams"><span class="ico">✎</span>Examinations</button>
     <button class="nav" data-page="grades"><span class="ico">▥</span>Gradebook</button>
     <button class="nav" data-page="vocabulary"><span class="ico">文</span>Vocabulary</button>
+     <button class="nav" data-page="schedule"><span class="ico">▦</span>Schedule &amp; Attendance</button>
   </div>
   <div class="sidebar-bottom">日本語アカデミー<br>Learn a little every day.<br><br>Academic Year 2026–2027</div>
 </aside>
@@ -159,6 +171,35 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
    <div class="notice">Welcome to Japanese Academy! Complete your foundation lessons and placement activities before moving into the next unit.</div>
   </div>
  </div>
+</section>
+
+
+<section class="page" id="schedule">
+ <div class="section-head"><h2>Weekly timetable</h2><span class="pill">MONDAY–FRIDAY</span></div>
+ <div class="card" style="margin-bottom:15px">
+  <p class="empty">Your regular school week. Each class is designed for approximately 15–20 minutes of focused study.</p>
+  <div class="schedule-grid" id="scheduleGrid"></div>
+ </div>
+ <div class="section-head"><h2>Daily attendance</h2><span class="pill">STUDENT RECORD</span></div>
+ <div class="content-grid">
+  <div class="card">
+   <div class="stat-label">TODAY'S DATE</div>
+   <div class="stat-value" id="attendanceDate" style="font-size:20px">—</div>
+   <p class="empty" id="todayClass">—</p>
+   <button class="action" id="checkInButton">Check in for today</button>
+   <p class="feedback" id="checkInMessage" aria-live="polite"></p>
+   <div class="notice">Attendance is recorded when you check in. If you miss a day, you can simply continue with the next class day; the site does not automatically mark you absent.</div>
+  </div>
+  <div class="card">
+   <div class="stat-label">SCHOOL DAYS ATTENDED</div>
+   <div class="attendance-number" id="attendanceCount">0</div>
+   <div class="stat-note">Total recorded check-ins</div>
+   <div class="progress"><span id="attendanceProgress"></span></div>
+   <div class="progress-meta"><span id="attendanceRate">No attendance yet</span><span>Recorded days</span></div>
+  </div>
+ </div>
+ <div class="section-head"><h2>Attendance history</h2></div>
+ <div class="card" id="attendanceHistory"><p class="empty">No check-ins recorded yet. Your first school day starts when you check in above.</p></div>
 </section>
 
 <section class="page" id="lessons">
@@ -248,11 +289,13 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
 const defaults = {
   tasks:[false,false,false,false],
   lesson:false,
-  exams:[]
+  exams:[],
+  attendance:[]
 };
 let saved;
 try { saved=JSON.parse(localStorage.getItem("ja-school-progress")||"null"); } catch(e) { saved=null; }
 const state={...defaults,...(saved||{})};
+if(!Array.isArray(state.attendance)) state.attendance=[];
 function save(){localStorage.setItem("ja-school-progress",JSON.stringify(state));updateDashboard();}
 const tasks=[
  "Learn what hiragana, katakana, and kanji are.",
@@ -277,6 +320,49 @@ function go(page){
 }
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+
+const schoolDays=[
+ {day:"Monday",subject:"Japanese Language Arts",focus:"Grammar and new lessons"},
+ {day:"Tuesday",subject:"Reading & Writing",focus:"Hiragana, reading, and writing"},
+ {day:"Wednesday",subject:"Vocabulary Studies",focus:"New words and spaced review"},
+ {day:"Thursday",subject:"Listening & Speaking",focus:"Listening and conversation"},
+ {day:"Friday",subject:"Assessment Day",focus:"Homework review and quizzes"}
+];
+function localDateKey(date=new Date()){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+ return `${y}-${m}-${d}`;
+}
+function renderAttendance(){
+ const now=new Date();
+ const dayIndex=now.getDay();
+ const today=schoolDays[dayIndex-1];
+ const dateText=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ document.getElementById("attendanceDate").textContent=dateText;
+ document.getElementById("todayClass").textContent=today
+  ? `Today's class: ${today.subject} — ${today.focus}.`
+  : "Today is the weekend. Classes run Monday through Friday; weekend review is optional.";
+ document.getElementById("scheduleGrid").innerHTML=schoolDays.map((item,i)=>
+  `<div class="schedule-day ${dayIndex===i+1?"today":""}"><h3>${item.day}${dayIndex===i+1?" · TODAY":""}</h3><strong>${item.subject}</strong><p>${item.focus}</p><p style="margin-top:10px">15–20 minutes</p></div>`
+ ).join("");
+ const key=localDateKey();
+ const checkedIn=state.attendance.some(entry=>entry.date===key);
+ const button=document.getElementById("checkInButton");
+ const message=document.getElementById("checkInMessage");
+ button.disabled=checkedIn || !today;
+ button.textContent=checkedIn?"Attendance recorded ✓":today?"Check in for today":"No class scheduled today";
+ message.textContent=checkedIn?"You're checked in for today. Nice work showing up!":today?"Check in when you're ready to begin class.":"Enjoy your weekend. Optional review is always welcome.";
+ const count=state.attendance.length;
+ document.getElementById("attendanceCount").textContent=count;
+ document.getElementById("attendanceRate").textContent=count?`${count} recorded school day${count===1?"":"s"}`:"No attendance yet";
+ document.getElementById("attendanceProgress").style.width=(count?100:0)+"%";
+ const history=document.getElementById("attendanceHistory");
+ history.innerHTML=count
+  ? [...state.attendance].sort((a,b)=>b.date.localeCompare(a.date)).map(entry=>
+    `<div class="history-row"><span>${new Date(entry.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</span><span class="pill green">Present</span></div>`
+   ).join("")
+  : '<p class="empty">No check-ins recorded yet. Your first school day starts when you check in above.</p>';
+}
+
 function renderTasks(){
  const html=tasks.map((t,i)=>`<label class="task ${state.tasks[i]?"done":""}"><input type="checkbox" data-task="${i}" ${state.tasks[i]?"checked":""}><span>${t}</span></label>`).join("");
  document.getElementById("taskList").innerHTML=html;
@@ -297,6 +383,16 @@ function updateDashboard(){
  document.getElementById("gradeAverage").textContent=avg;
  document.getElementById("gradeRows").innerHTML=state.exams.length?state.exams.map(e=>`<tr><td>${e.name}</td><td>Quiz</td><td>${e.score}%</td><td><span class="pill green">Completed</span></td></tr>`).join(""):'<tr><td colspan="4">No assessments completed yet.</td></tr>';
 }
+document.getElementById("checkInButton").addEventListener("click",()=>{
+ const today=new Date();
+ if(today.getDay()===0 || today.getDay()===6) return;
+ const key=localDateKey(today);
+ if(!state.attendance.some(entry=>entry.date===key)){
+  state.attendance.push({date:key});
+  save();
+  renderAttendance();
+ }
+});
 document.getElementById("completeLesson").addEventListener("click",()=>{
  state.lesson=true;save();
  document.getElementById("completeLesson").textContent="Lesson completed ✓";
@@ -327,6 +423,7 @@ document.getElementById("submitQuiz").addEventListener("click",()=>{
 });
 renderTasks();
 updateDashboard();
+renderAttendance();
 if(state.lesson){
  document.getElementById("completeLesson").textContent="Lesson completed ✓";
  document.getElementById("lessonMessage").textContent="Great work! Your lesson has been recorded.";
