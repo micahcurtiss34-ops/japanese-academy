@@ -115,6 +115,17 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
  .welcome {padding:22px}.welcome:after {right:12px;font-size:43px}
  .content-grid {grid-template-columns:1fr}.stats {gap:9px}.card {padding:14px}
 }
+
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.course-tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}
+.course-tile h3{font-size:14px;margin:8px 0 5px}.course-tile p{font-size:11px;color:var(--muted);line-height:1.55;min-height:48px}
+.course-tile .course-icon{margin-bottom:9px}
+.assessment-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;margin-top:16px}
+.assessment-question{padding:15px 0;border-bottom:1px solid var(--line)}.assessment-question:last-child{border:0}
+.assessment-question h4{font-size:13px;margin:0 0 10px}.assessment-question label{display:block;padding:9px 11px;border:1px solid var(--line);border-radius:8px;margin:6px 0;font-size:12px;cursor:pointer}
+.assessment-question input{accent-color:var(--primary);margin-right:8px}
+.course-status{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:620px){.course-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -127,6 +138,7 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
   <div class="nav-label">STUDENT MENU</div>
   <div class="navs">
     <button class="nav active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+    <button class="nav" data-page="curriculum"><span class="ico">▤</span>Courses & Placement</button>
     <button class="nav" data-page="lessons"><span class="ico">▤</span>My Lessons</button>
     <button class="nav" data-page="assignments"><span class="ico">☑</span>Assignments</button>
     <button class="nav" data-page="exams"><span class="ico">✎</span>Examinations</button>
@@ -183,6 +195,16 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
  </div>
 </section>
 
+
+<section class="page" id="curriculum">
+ <div class="section-head"><h2>Foundation curriculum</h2><span class="pill">FOUNDATION YEAR</span></div>
+ <div class="notice">We'll assess one subject at a time. Placement checks are for choosing your starting point, not for grades. You can take your time and use what you know.</div>
+ <div class="section-head"><h2>Your five courses</h2><span class="empty">Choose a subject to begin its placement assessment.</span></div>
+ <div class="course-grid" id="courseGrid"></div>
+ <div id="placementArea"></div>
+ <div class="section-head"><h2>How progression works</h2></div>
+ <div class="card"><p class="empty">Each course has its own units, lessons, practice, assignments, and unit assessments. Placement results recommend a starting point. You can review earlier material whenever you need, and cumulative reviews will revisit older skills.</p><div class="history-row"><strong>Placement</strong><span>Find your starting point</span></div><div class="history-row"><strong>Lessons & practice</strong><span>Learn and reinforce</span></div><div class="history-row"><strong>Unit assessment</strong><span>Show what you've learned</span></div><div class="history-row"><strong>Cumulative review</strong><span>Keep older knowledge fresh</span></div></div>
+</section>
 
 <section class="page" id="schedule">
  <div class="section-head"><h2>Weekly timetable</h2><span class="pill">MONDAY–FRIDAY</span></div>
@@ -344,12 +366,14 @@ const defaults = {
   lesson:false,
   exams:[],
   attendance:[],
-  profile:{name:"Student",grade:"Grade 1",year:"2026–2027",semester:"Semester 1"}
+  profile:{name:"Student",grade:"Grade 1",year:"2026–2027",semester:"Semester 1"},
+  placements:{}
 };
 let saved;
 try { saved=JSON.parse(localStorage.getItem("ja-school-progress")||"null"); } catch(e) { saved=null; }
 const state={...defaults,...(saved||{})};
 if(!Array.isArray(state.attendance)) state.attendance=[];
+if(!state.placements || typeof state.placements!=="object") state.placements={};
 if(!state.profile || typeof state.profile!=="object") state.profile={...defaults.profile};
 state.profile={...defaults.profile,...state.profile};
 function save(){localStorage.setItem("ja-school-progress",JSON.stringify(state));updateDashboard();}
@@ -361,6 +385,7 @@ const tasks=[
 ];
 const titles={
  dashboard:["Dashboard","Your learning journey starts here."],
+ curriculum:["Courses & Placement","Your five foundation courses and individual starting points."],
  lessons:["My Lessons","Your classes, units, and learning materials."],
  assignments:["Assignments","Your homework and independent practice."],
  exams:["Examinations","Test your knowledge and track your results."],
@@ -423,6 +448,76 @@ function renderAttendance(){
   : '<p class="empty">No check-ins recorded yet. Your first school day starts when you check in above.</p>';
 }
 
+const courseData={
+ hiragana:{name:"Hiragana",icon:"あ",level:"Reinforcement",summary:"Refresh character recognition, combinations, and reading fluency.",recommend:"Review characters that feel uncertain, then build reading speed.",questions:[
+  {q:"Which character makes the sound represented by か?",a:["か","き","さ","た"],c:0},
+  {q:"Which character is ぬ?",a:["め","ね","ぬ","れ"],c:2},
+  {q:"Which pair is the small ゃ used in?",a:["きゃ","きあ","きや","きゃあ"],c:0},
+  {q:"Which character is the hiragana for 'to'?",a:["て","と","つ","た"],c:1},
+  {q:"Which is the correct hiragana spelling of 'neko' (cat)?",a:["ねこ","ぬこ","ねご","れこ"],c:0}
+ ]},
+ katakana:{name:"Katakana",icon:"カ",level:"Remedial beginner",summary:"Rebuild the full character set and learn to read common loanwords.",recommend:"Start with the complete basic chart, then practice look-alike characters and loanwords.",questions:[
+  {q:"Which katakana character is ア?",a:["A","I","U","E"],c:0},
+  {q:"Which character is カ?",a:["ク","カ","ケ","キ"],c:1},
+  {q:"Which pair is commonly confused because the shapes are similar?",a:["シ and ツ","ア and オ","コ and ロ","ナ and メ"],c:0},
+  {q:"What does コーヒー mean?",a:["Tea","Coffee","Water","Juice"],c:1},
+  {q:"What does the long-vowel mark ー do in katakana?",a:["Repeats the previous consonant","Extends the previous vowel","Makes the sound silent","Changes the word to hiragana"],c:1}
+ ]},
+ kanji:{name:"Kanji",icon:"漢",level:"Absolute beginner",summary:"Begin with common characters, meanings, readings, and simple words.",recommend:"Start at Unit 1 with basic kanji and learn them in useful vocabulary.",questions:[
+  {q:"What does 山 mean?",a:["River","Mountain","Tree","Sun"],c:1},
+  {q:"What does 川 mean?",a:["River","Fire","Person","Moon"],c:0},
+  {q:"Which character means 'person'?",a:["日","人","木","口"],c:1},
+  {q:"What does 日 commonly mean?",a:["Water","Book","Sun / day","School"],c:2},
+  {q:"Which word means 'mountain' and uses 山?",a:["山","川","水","本"],c:0}
+ ]},
+ grammar:{name:"Grammar & Sentence Construction",icon:"文",level:"Review first",summary:"Check particles, verb forms, wants, time expressions, and sentence building.",recommend:"Review any weak grammar topics, then continue to new sentence patterns.",questions:[
+  {q:"In 水を飲みます, what does を mark?",a:["The subject","The direct object","The location","The destination"],c:1},
+  {q:"What does 学校で勉強します mean?",a:["I study at school","I go to school","I want a school","School studies me"],c:0},
+  {q:"Which is the negative form of 飲みます?",a:["飲みたいです","飲みません","飲みました","飲んでください"],c:1},
+  {q:"Which means 'I want to read a book tomorrow'?",a:["明日、本を読みたいです。","昨日、本を読みます。","毎日、水を飲みます。","明日、学校へ行きません。"],c:0},
+  {q:"Which particle commonly marks a time such as 7時?",a:["を","で","に","が"],c:2}
+ ]},
+ vocabulary:{name:"Vocabulary & Reading",icon:"語",level:"Build from known words",summary:"Use familiar words as a base and expand through short reading in context.",recommend:"Review familiar words, then add new everyday vocabulary and short passages.",questions:[
+  {q:"What does 明日 mean?",a:["Today","Tomorrow","Yesterday","Every day"],c:1},
+  {q:"What does 水 mean?",a:["Book","Water","School","Food"],c:1},
+  {q:"What does 読みます mean?",a:["Drink","Go","Read","Listen"],c:2},
+  {q:"What does 毎日 mean?",a:["Every day","Tomorrow","Morning","Tonight"],c:0},
+  {q:"What does お腹が空いています express?",a:["I am thirsty","I am hungry","I am sleepy","I am busy"],c:1}
+ ]}
+};
+let activePlacement=null;
+function placementRecommendation(id,score){
+ if(id==="hiragana") return score>=4?"Move into reading fluency and speed practice.":score>=2?"Review the characters you missed, then practice reading short words.":"Begin with a structured hiragana refresher and rebuild character recognition.";
+ if(id==="katakana") return score>=4?"Practice longer loanwords and reading in context.":score>=2?"Review the basic chart and confusing character pairs.":"Begin at the first katakana unit and learn the full character set step by step.";
+ if(id==="kanji") return score>=4?"Begin with common beginner compounds and readings.":score>=2?"Start with basic kanji and reinforce meaning recognition.":"Start at Unit 1: basic kanji, stroke order, meanings, and readings.";
+ if(id==="grammar") return score>=4?"Your basics look steady. We'll review briefly, then introduce the next grammar patterns.":score>=2?"Reinforce the particles and verb forms you missed before moving forward.":"Start with a guided review of particles and core sentence patterns.";
+ return score>=4?"Build into short passages and expand vocabulary in context.":score>=2?"Review common words and practice reading simple sentences.":"Begin with everyday vocabulary and supported sentence reading.";
+}
+function renderCourses(){
+ const grid=document.getElementById("courseGrid");
+ grid.innerHTML=Object.entries(courseData).map(([id,c])=>{const r=state.placements[id];return `<div class="course-tile"><div class="course-icon">${c.icon}</div><span class="pill">${c.level}</span><h3>${c.name}</h3><p>${c.summary}</p><div class="course-status">${r?`Placement complete · ${r.score}/${r.total} · ${r.band}`:"Placement not taken"}</div><button class="action ${r?"secondary":""}" data-placement="${id}">${r?"Review placement":"Begin placement"}</button></div>`}).join("");
+ grid.querySelectorAll("[data-placement]").forEach(b=>b.addEventListener("click",()=>startPlacement(b.dataset.placement)));
+}
+function startPlacement(id){
+ activePlacement=id;const c=courseData[id];const old=state.placements[id];
+ const area=document.getElementById("placementArea");
+ area.innerHTML=`<div class="assessment-panel"><div class="eyebrow">PLACEMENT ASSESSMENT · ${c.name.toUpperCase()}</div><h2>${c.name}</h2><p class="empty">Five questions · Untimed · Not graded. Choose the best answer for each question. You can take this at your own pace.</p>${c.questions.map((q,i)=>`<div class="assessment-question"><h4>${i+1}. ${q.q}</h4>${q.a.map((a,j)=>`<label><input type="radio" name="placement-${id}-${i}" value="${j}"> ${a}</label>`).join("")}</div>`).join("")}<button class="action" id="submitPlacement">Submit placement assessment</button> <button class="action secondary" id="cancelPlacement">Close</button><div id="placementFeedback" class="feedback" aria-live="polite"></div></div>`;
+ document.getElementById("submitPlacement").addEventListener("click",()=>submitPlacement(id));
+ document.getElementById("cancelPlacement").addEventListener("click",()=>{area.innerHTML="";activePlacement=null;});
+ area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function submitPlacement(id){
+ const c=courseData[id];let score=0,answered=0;
+ c.questions.forEach((q,i)=>{const selected=document.querySelector(`input[name="placement-${id}-${i}"]:checked`);if(selected){answered++;if(Number(selected.value)===q.c)score++;}});
+ const feedback=document.getElementById("placementFeedback");
+ if(answered!==c.questions.length){feedback.textContent=`You've answered ${answered} of ${c.questions.length}. Please answer every question before submitting.`;return;}
+ const band=score>=4?"Ready to advance":score>=2?"Needs some review":"Begin with foundations";
+ const recommendation=placementRecommendation(id,score);
+ state.placements[id]={score,total:c.questions.length,band,recommendation,completedAt:new Date().toISOString()};save();
+ feedback.innerHTML=`<strong>Placement recorded: ${score}/${c.questions.length} · ${band}</strong><p>${recommendation}</p><p class="empty">This result sets a suggested starting point only. It does not affect your grade.</p>`;
+ document.getElementById("submitPlacement").disabled=true;
+ renderCourses();
+}
 function renderTasks(){
  const html=tasks.map((t,i)=>`<label class="task ${state.tasks[i]?"done":""}"><input type="checkbox" data-task="${i}" ${state.tasks[i]?"checked":""}><span>${t}</span></label>`).join("");
  document.getElementById("taskList").innerHTML=html;
@@ -459,6 +554,7 @@ function updateProgressReport(){
   ["Lessons",state.lesson?"1 of 1 completed":"0 of 1 completed",state.lesson?"Completed":"In progress"],
   ["Assignments",`${done} of 4 completed`,done===4?"Completed":done?"In progress":"Not started"],
   ["Examinations",avg===null?"No exams submitted":`${state.exams.length} completed · ${avg}% average`,avg===null?"Not started":"Recorded"],
+  ["Placement assessments",`${Object.keys(state.placements).length} of 5 completed`,Object.keys(state.placements).length===5?"Completed":Object.keys(state.placements).length?"In progress":"Not started"],
   ["Attendance",`${attendance} check-in${attendance===1?"":"s"}`,attendance?"Recorded":"No records yet"]
  ];
  document.getElementById("reportRows").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2]==="Completed"||r[2]==="Recorded"?"green":""}">${r[2]}</span></td></tr>`).join("");
@@ -520,6 +616,7 @@ document.getElementById("submitQuiz").addEventListener("click",()=>{
  result.innerHTML=`<strong>Assessment submitted: ${score}/${questions.length} (${percent}%).</strong><br>${percent>=80?"Excellent work! You're building a strong foundation.":percent>=60?"Good effort! Review the lesson and keep practicing.":"That's what practice is for. Review the lesson and try again next time."}<br>Your result has been added to your gradebook.`;
  document.getElementById("submitQuiz").disabled=true;
 });
+renderCourses();
 renderTasks();
 updateDashboard();
 updateProfile();
