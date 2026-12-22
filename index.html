@@ -93,6 +93,13 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
 .attendance-number {font-size:27px;font-weight:750;margin:8px 0}
 .history-row {display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}
 .history-row:last-child {border:0}
+.profile-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.profile-field {display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--muted);font-weight:650}
+.profile-field input,.profile-field select {width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
+.progress-row {padding:12px 0;border-bottom:1px solid var(--line)}
+.progress-row:last-child {border:0}
+.progress-row-head {display:flex;justify-content:space-between;gap:12px;font-size:12px}
+@media(max-width:620px){.profile-form{grid-template-columns:1fr}}
 @media(max-width:900px){.schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.schedule-grid{grid-template-columns:1fr}}
 .mobile-menu {display:none}
@@ -127,6 +134,8 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
     <button class="nav" data-page="vocabulary"><span class="ico">文</span>Vocabulary</button>
     <button class="nav" data-page="schedule"><span class="ico">▦</span>Schedule</button>
     <button class="nav" data-page="attendance"><span class="ico">☑</span>Attendance</button>
+    <button class="nav" data-page="profile"><span class="ico">♙</span>Student Profile</button>
+    <button class="nav" data-page="progress"><span class="ico">▧</span>Academic Progress</button>
   </div>
   <div class="sidebar-bottom">日本語アカデミー<br>Learn a little every day.<br><br>Academic Year 2026–2027</div>
 </aside>
@@ -134,7 +143,7 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
 <main class="main">
 <header class="topbar">
  <div><div class="eyebrow">STUDENT PORTAL / 2026–2027</div><h1 id="pageTitle">Dashboard</h1><div class="subtitle" id="pageSubtitle">Your learning journey starts here.</div></div>
- <div class="student"><div class="avatar">S</div><span>Student</span></div>
+ <div class="student"><div class="avatar" id="topAvatar">S</div><span id="topStudentName">Student</span></div>
 </header>
 
 <section class="page active" id="dashboard">
@@ -205,6 +214,45 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
  </div>
  <div class="section-head"><h2>Attendance history</h2></div>
  <div class="card" id="attendanceHistory"><p class="empty">No check-ins recorded yet. Your first school day starts when you check in above.</p></div>
+</section>
+
+<section class="page" id="profile">
+ <div class="section-head"><h2>Student information</h2><span class="pill">PERSONAL RECORD</span></div>
+ <div class="content-grid">
+  <div class="card">
+   <div class="course"><div class="course-icon" id="profileAvatar">S</div><div><h3 id="profileDisplayName">Student</h3><p id="profileSchoolLine">Japanese Academy · Grade 1</p></div></div>
+   <div class="progress" style="margin-top:20px"><span id="profileProgressBar"></span></div>
+   <div class="progress-meta"><span>Academic progress</span><strong id="profileProgressText">0%</strong></div>
+  </div>
+  <div class="card"><div class="stat-label">ENROLLMENT STATUS</div><div class="stat-value" style="font-size:20px">Active student</div><div class="stat-note">Independent study · 2026–2027</div></div>
+ </div>
+ <div class="section-head"><h2>Edit student profile</h2></div>
+ <div class="card">
+  <p class="empty">These details personalize your school portal. You can change them whenever you need.</p>
+  <div class="profile-form">
+   <label class="profile-field">Student name<input id="profileNameInput" maxlength="50" placeholder="Enter your name"></label>
+   <label class="profile-field">Grade level<select id="profileGradeInput"><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option></select></label>
+   <label class="profile-field">Academic year<input id="profileYearInput" maxlength="20" value="2026–2027"></label>
+   <label class="profile-field">Current semester<select id="profileSemesterInput"><option>Semester 1</option><option>Semester 2</option><option>Summer Term</option></select></label>
+  </div>
+  <button class="action" id="saveProfile">Save profile</button> <span class="feedback" id="profileMessage" aria-live="polite"></span>
+ </div>
+ <div class="notice" style="margin-top:15px">Your profile and progress are currently saved in this browser. They are not yet synchronized across devices or browsers.</div>
+</section>
+
+<section class="page" id="progress">
+ <div class="section-head"><h2>Academic progress report</h2><span class="pill">CURRENT TERM</span></div>
+ <div class="stats">
+  <div class="card"><div class="stat-label">COURSE COMPLETION</div><div class="stat-value" id="reportCourse">0%</div><div class="stat-note">Lessons and assignments</div></div>
+  <div class="card"><div class="stat-label">ASSIGNMENTS</div><div class="stat-value" id="reportAssignments">0/4</div><div class="stat-note">Tasks marked complete</div></div>
+  <div class="card"><div class="stat-label">EXAM AVERAGE</div><div class="stat-value" id="reportAverage">—</div><div class="stat-note">Completed assessments</div></div>
+  <div class="card"><div class="stat-label">ATTENDANCE</div><div class="stat-value" id="reportAttendance">0</div><div class="stat-note">Recorded check-ins</div></div>
+ </div>
+ <div class="section-head"><h2>Progress by area</h2></div>
+ <div class="card" id="progressBreakdown"></div>
+ <div class="section-head"><h2>Term report card</h2></div>
+ <div class="table-wrap"><table><thead><tr><th>AREA</th><th>RECORD</th><th>STATUS</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+ <p class="empty" style="margin-top:12px">This is a progress summary, not an official school transcript. Scores and completion records update as you use the Academy.</p>
 </section>
 
 <section class="page" id="lessons">
@@ -295,12 +343,15 @@ const defaults = {
   tasks:[false,false,false,false],
   lesson:false,
   exams:[],
-  attendance:[]
+  attendance:[],
+  profile:{name:"Student",grade:"Grade 1",year:"2026–2027",semester:"Semester 1"}
 };
 let saved;
 try { saved=JSON.parse(localStorage.getItem("ja-school-progress")||"null"); } catch(e) { saved=null; }
 const state={...defaults,...(saved||{})};
 if(!Array.isArray(state.attendance)) state.attendance=[];
+if(!state.profile || typeof state.profile!=="object") state.profile={...defaults.profile};
+state.profile={...defaults.profile,...state.profile};
 function save(){localStorage.setItem("ja-school-progress",JSON.stringify(state));updateDashboard();}
 const tasks=[
  "Learn what hiragana, katakana, and kanji are.",
@@ -316,7 +367,9 @@ const titles={
  grades:["Gradebook","Your academic performance and exam history."],
  vocabulary:["Vocabulary","Words and expressions from your classes."],
  schedule:["Schedule","Your weekly timetable and school subjects."],
- attendance:["Attendance","Your daily check-ins and attendance history."]
+ attendance:["Attendance","Your daily check-ins and attendance history."],
+ profile:["Student Profile","Your student information and enrollment details."],
+ progress:["Academic Progress","Your progress report and term summary."]
 };
 function go(page){
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));
@@ -378,6 +431,44 @@ function renderTasks(){
   state.tasks[Number(e.target.dataset.task)]=e.target.checked;save();renderTasks();
  }));
 }
+function updateProfile(){
+ const p=state.profile;
+ const name=p.name.trim()||"Student";
+ document.getElementById("topStudentName").textContent=name;
+ document.getElementById("topAvatar").textContent=name.charAt(0).toUpperCase();
+ document.getElementById("profileAvatar").textContent=name.charAt(0).toUpperCase();
+ document.getElementById("profileDisplayName").textContent=name;
+ document.getElementById("profileSchoolLine").textContent=`Japanese Academy · ${p.grade}`;
+ document.getElementById("profileNameInput").value=p.name;
+ document.getElementById("profileGradeInput").value=p.grade;
+ document.getElementById("profileYearInput").value=p.year;
+ document.getElementById("profileSemesterInput").value=p.semester;
+}
+function updateProgressReport(){
+ const done=state.tasks.filter(Boolean).length;
+ const pct=Math.round(((done+(state.lesson?1:0))/5)*100);
+ const avg=state.exams.length?Math.round(state.exams.reduce((a,b)=>a+b.score,0)/state.exams.length):null;
+ const attendance=state.attendance.length;
+ document.getElementById("reportCourse").textContent=pct+"%";
+ document.getElementById("reportAssignments").textContent=done+"/4";
+ document.getElementById("reportAverage").textContent=avg===null?"—":avg+"%";
+ document.getElementById("reportAttendance").textContent=attendance;
+ document.getElementById("profileProgressBar").style.width=pct+"%";
+ document.getElementById("profileProgressText").textContent=pct+"%";
+ const rows=[
+  ["Lessons",state.lesson?"1 of 1 completed":"0 of 1 completed",state.lesson?"Completed":"In progress"],
+  ["Assignments",`${done} of 4 completed`,done===4?"Completed":done?"In progress":"Not started"],
+  ["Examinations",avg===null?"No exams submitted":`${state.exams.length} completed · ${avg}% average`,avg===null?"Not started":"Recorded"],
+  ["Attendance",`${attendance} check-in${attendance===1?"":"s"}`,attendance?"Recorded":"No records yet"]
+ ];
+ document.getElementById("reportRows").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2]==="Completed"||r[2]==="Recorded"?"green":""}">${r[2]}</span></td></tr>`).join("");
+ const areas=[ ["Lessons",state.lesson?100:0], ["Assignments",Math.round(done/4*100)], ["Examinations",avg===null?0:avg], ["Attendance",attendance?100:0] ];
+ document.getElementById("progressBreakdown").innerHTML=areas.map(([name,value])=>`<div class="progress-row"><div class="progress-row-head"><strong>${name}</strong><span>${value}%</span></div><div class="progress"><span style="width:${value}%"></span></div></div>`).join("");
+}
+document.getElementById("saveProfile").addEventListener("click",()=>{
+ state.profile={name:document.getElementById("profileNameInput").value.trim()||"Student",grade:document.getElementById("profileGradeInput").value,year:document.getElementById("profileYearInput").value.trim()||"2026–2027",semester:document.getElementById("profileSemesterInput").value};
+ save();updateProfile();document.getElementById("profileMessage").textContent="Profile saved successfully.";
+});
 function updateDashboard(){
  const done=state.tasks.filter(Boolean).length;
  document.getElementById("assignmentCount").textContent=done+"/4";
@@ -389,6 +480,7 @@ function updateDashboard(){
  document.getElementById("examAverage").textContent=avg;
  document.getElementById("gradeAverage").textContent=avg;
  document.getElementById("gradeRows").innerHTML=state.exams.length?state.exams.map(e=>`<tr><td>${e.name}</td><td>Quiz</td><td>${e.score}%</td><td><span class="pill green">Completed</span></td></tr>`).join(""):'<tr><td colspan="4">No assessments completed yet.</td></tr>';
+ updateProgressReport();
 }
 document.getElementById("checkInButton").addEventListener("click",()=>{
  const today=new Date();
@@ -430,6 +522,8 @@ document.getElementById("submitQuiz").addEventListener("click",()=>{
 });
 renderTasks();
 updateDashboard();
+updateProfile();
+updateProgressReport();
 renderAttendance();
 if(state.lesson){
  document.getElementById("completeLesson").textContent="Lesson completed ✓";
