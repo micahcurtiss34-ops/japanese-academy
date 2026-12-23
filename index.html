@@ -280,31 +280,11 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
 <section class="page" id="lessons">
  <div class="section-head"><h2>Grade 1 · Japanese Foundations</h2><span class="pill">IN PROGRESS</span></div>
  <div class="card lesson-card">
-  <span class="pill">UNIT 1</span>
-  <h3 style="margin-top:12px">The foundations of Japanese</h3>
-  <p>Before building sentences, you'll learn how Japanese is written and how its sounds work. This course will introduce hiragana, katakana, vocabulary, and beginner grammar step by step.</p>
+  <span class="pill">UNIT 1 · HIRAGANA FOUNDATIONS</span>
+  <h3 style="margin-top:12px">Your lesson pathway</h3>
+  <p>Lessons unlock in order. Finish the current lesson and its four assignments to move forward. Earlier lessons stay recorded so your progress is never erased.</p>
  </div>
- <div class="lesson-box">
-  <div class="eyebrow">LESSON 1 · INTRODUCTION</div>
-  <h2>Getting to know Japanese</h2>
-  <p class="empty">Japanese uses three main writing systems. Each has a different job.</p>
-  <div class="example"><strong>ひらがな — Hiragana</strong><p>The basic phonetic script. Used for native Japanese words and grammar endings.</p></div>
-  <div class="example"><strong>カタカナ — Katakana</strong><p>Another phonetic script, commonly used for foreign words and names.</p></div>
-  <div class="example"><strong>漢字 — Kanji</strong><p>Characters that represent meanings and are used throughout Japanese writing.</p></div>
-  <h3>Your first useful phrases</h3>
-  <div class="example"><strong>こんにちは</strong><p>Hello / Good afternoon</p></div>
-  <div class="example"><strong>ありがとう</strong><p>Thank you</p></div>
-  <div class="example"><strong>はい</strong><p>Yes</p></div>
-  <div class="example"><strong>いいえ</strong><p>No</p></div>
-  <div class="notice">Learning approach: We'll use Japanese script with English explanations. No romaji is required. You'll practice reading and writing gradually.</div>
-  <div style="margin-top:18px"><button class="action" id="completeLesson">Mark lesson complete</button><p class="empty" id="lessonMessage"></p></div>
- </div>
- <div class="lesson-box">
-  <div class="eyebrow">UP NEXT</div>
-  <h3>Lesson 2 · Hiragana: Your first characters</h3>
-  <p class="empty">We'll learn the first row of hiragana, practice recognizing characters, and complete a short reading exercise.</p>
-  <span class="pill">LOCKED UNTIL LESSON 1</span>
- </div>
+ <div id="lessonContent"></div>
 </section>
 
 <section class="page" id="assignments">
@@ -364,6 +344,8 @@ th {color:var(--muted);font-size:10px;letter-spacing:1px}
 const defaults = {
   tasks:[false,false,false,false],
   lesson:false,
+  completedLessons:[],
+  assignmentProgress:{},
   exams:[],
   attendance:[],
   profile:{name:"Student",grade:"Grade 1",year:"2026–2027",semester:"Semester 1"},
@@ -376,13 +358,28 @@ if(!Array.isArray(state.attendance)) state.attendance=[];
 if(!state.placements || typeof state.placements!=="object") state.placements={};
 if(!state.profile || typeof state.profile!=="object") state.profile={...defaults.profile};
 state.profile={...defaults.profile,...state.profile};
+if(!Array.isArray(state.completedLessons)) state.completedLessons=state.lesson?["lesson1"]:[];
+if(!state.assignmentProgress || typeof state.assignmentProgress!=="object") state.assignmentProgress={};
+// Migrate the original one-lesson checklist without deleting any saved work.
+if(!state.assignmentProgress.lesson1) state.assignmentProgress.lesson1=Array.isArray(state.tasks)?state.tasks.slice(0,4):[false,false,false,false];
+if(state.lesson && state.assignmentProgress.lesson1.every(Boolean) && !state.completedLessons.includes("lesson1")) state.completedLessons.push("lesson1");
 function save(){localStorage.setItem("ja-school-progress",JSON.stringify(state));updateDashboard();}
-const tasks=[
- "Learn what hiragana, katakana, and kanji are.",
- "Practice reading the four introductory phrases.",
- "Write こんにちは and ありがとう five times each.",
- "Complete the Foundation Diagnostic Quiz."
+const curriculum=[
+ {id:"lesson1",title:"Getting to know Japanese",focus:"Introduction",description:"Discover the three writing systems and learn your first useful expressions.",body:`<p class="empty">Japanese uses three main writing systems. Each has a different job.</p><div class="example"><strong>ひらがな — Hiragana</strong><p>The basic phonetic script, used for native Japanese words and grammar endings.</p></div><div class="example"><strong>カタカナ — Katakana</strong><p>Another phonetic script, commonly used for foreign words and names.</p></div><div class="example"><strong>漢字 — Kanji</strong><p>Characters that represent meanings and are used throughout Japanese writing.</p></div><h3>Your first useful phrases</h3><div class="example"><strong>こんにちは</strong><p>Hello / Good afternoon</p></div><div class="example"><strong>ありがとう</strong><p>Thank you</p></div><div class="example"><strong>はい</strong><p>Yes</p></div><div class="example"><strong>いいえ</strong><p>No</p></div>`,tasks:["Learn what hiragana, katakana, and kanji are.","Practice reading the four introductory phrases.","Write こんにちは and ありがとう five times each.","Complete the Foundation Diagnostic Quiz."]},
+ {id:"lesson2",title:"Hiragana: The five vowel sounds",focus:"あ行",description:"Learn the first five hiragana and connect each character to its sound.",body:`<p class="empty">Hiragana is a sound-based writing system. Start with these five basic vowels:</p><div class="course-grid"><div class="course-tile"><div class="jp">あ</div><strong>a</strong><p class="translation">as in “father”</p></div><div class="course-tile"><div class="jp">い</div><strong>i</strong><p class="translation">as in “machine”</p></div><div class="course-tile"><div class="jp">う</div><strong>u</strong><p class="translation">a short “oo” sound</p></div><div class="course-tile"><div class="jp">え</div><strong>e</strong><p class="translation">as in “met”</p></div><div class="course-tile"><div class="jp">お</div><strong>o</strong><p class="translation">as in “more”</p></div></div><div class="notice">Read the row aloud slowly: あ・い・う・え・お. Japanese vowels stay consistent; avoid turning them into long English-style diphthongs.</div><h3>Read these simple combinations</h3><div class="example"><strong>あい</strong><p>Two sounds: a + i</p></div><div class="example"><strong>いえ</strong><p>Two sounds: i + e · house</p></div><div class="example"><strong>あお</strong><p>Two sounds: a + o · blue</p></div>`,tasks:["Read あ・い・う・え・お aloud three times.","Write each of the five characters five times.","Match each character to its vowel sound without looking at the chart.","Read いえ and あお aloud and identify the two sounds in each."]},
+ {id:"lesson3",title:"Hiragana: The K row",focus:"か行",description:"Add the K sounds and practice reading short combinations.",body:`<p class="empty">The K row uses the same five vowel sounds with a k sound in front:</p><div class="course-grid"><div class="course-tile"><div class="jp">か</div><strong>ka</strong></div><div class="course-tile"><div class="jp">き</div><strong>ki</strong></div><div class="course-tile"><div class="jp">く</div><strong>ku</strong></div><div class="course-tile"><div class="jp">け</div><strong>ke</strong></div><div class="course-tile"><div class="jp">こ</div><strong>ko</strong></div></div><div class="notice">The vowel sound stays the same. Only the consonant changes: あ→か, い→き, う→く, え→け, お→こ.</div><h3>Practice reading</h3><div class="example"><strong>かき</strong><p>ka + ki</p></div><div class="example"><strong>ここ</strong><p>ko + ko</p></div><div class="example"><strong>きく</strong><p>ki + ku</p></div>`,tasks:["Read か・き・く・け・こ aloud three times.","Write the K row five times each.","Practice distinguishing き and さ, and け and は.","Read かき, ここ, and きく without using romaji."]},
+ {id:"lesson4",title:"Hiragana: The S row",focus:"さ行",description:"Learn the S sounds, including the special pronunciation of し.",body:`<p class="empty">The S row is:</p><div class="course-grid"><div class="course-tile"><div class="jp">さ</div><strong>sa</strong></div><div class="course-tile"><div class="jp">し</div><strong>shi</strong><p class="translation">special sound: shi</p></div><div class="course-tile"><div class="jp">す</div><strong>su</strong></div><div class="course-tile"><div class="jp">せ</div><strong>se</strong></div><div class="course-tile"><div class="jp">そ</div><strong>so</strong></div></div><div class="notice">Important: し is pronounced “shi,” not “si.” The other characters follow the regular S + vowel pattern.</div><h3>Practice reading</h3><div class="example"><strong>すし</strong><p>sushi</p></div><div class="example"><strong>そこ</strong><p>so + ko</p></div><div class="example"><strong>あさ</strong><p>a + sa · morning</p></div>`,tasks:["Read さ・し・す・せ・そ aloud three times.","Write the S row five times each.","Remember that し is pronounced shi.","Read すし, そこ, and あさ aloud."]},
+ {id:"lesson5",title:"Hiragana: The T row",focus:"た行",description:"Learn the T sounds and the special sounds ち and つ.",body:`<p class="empty">The T row is:</p><div class="course-grid"><div class="course-tile"><div class="jp">た</div><strong>ta</strong></div><div class="course-tile"><div class="jp">ち</div><strong>chi</strong><p class="translation">special sound: chi</p></div><div class="course-tile"><div class="jp">つ</div><strong>tsu</strong><p class="translation">special sound: tsu</p></div><div class="course-tile"><div class="jp">て</div><strong>te</strong></div><div class="course-tile"><div class="jp">と</div><strong>to</strong></div></div><div class="notice">Two special readings: ち is “chi,” and つ is “tsu.” Learn them as complete sounds.</div><h3>Practice reading</h3><div class="example"><strong>ちち</strong><p>chichi · father</p></div><div class="example"><strong>つき</strong><p>tsuki · moon</p></div><div class="example"><strong>たこ</strong><p>tako · octopus</p></div>`,tasks:["Read た・ち・つ・て・と aloud three times.","Write the T row five times each.","Memorize the special readings ち = chi and つ = tsu.","Read ちち, つき, and たこ aloud."]},
+ {id:"lesson6",title:"Hiragana: The N row",focus:"な行",description:"Learn the N sounds and build longer reading patterns.",body:`<p class="empty">The N row follows the regular pattern:</p><div class="course-grid"><div class="course-tile"><div class="jp">な</div><strong>na</strong></div><div class="course-tile"><div class="jp">に</div><strong>ni</strong></div><div class="course-tile"><div class="jp">ぬ</div><strong>nu</strong></div><div class="course-tile"><div class="jp">ね</div><strong>ne</strong></div><div class="course-tile"><div class="jp">の</div><strong>no</strong></div></div><h3>Practice reading</h3><div class="example"><strong>いぬ</strong><p>inu · dog</p></div><div class="example"><strong>ねこ</strong><p>neko · cat</p></div><div class="example"><strong>なに</strong><p>nani · what</p></div>`,tasks:["Read な・に・ぬ・ね・の aloud three times.","Write the N row five times each.","Practice spotting the difference between ぬ and め.","Read いぬ, ねこ, and なに aloud."]},
+ {id:"lesson7",title:"Hiragana: The H row",focus:"は行",description:"Learn the H sounds and notice the special pronunciation of ふ.",body:`<p class="empty">The H row is:</p><div class="course-grid"><div class="course-tile"><div class="jp">は</div><strong>ha</strong></div><div class="course-tile"><div class="jp">ひ</div><strong>hi</strong></div><div class="course-tile"><div class="jp">ふ</div><strong>fu</strong><p class="translation">soft “fu” sound</p></div><div class="course-tile"><div class="jp">へ</div><strong>he</strong></div><div class="course-tile"><div class="jp">ほ</div><strong>ho</strong></div></div><div class="notice">ふ is usually taught as “fu.” Its sound is made with a light breath rather than a strong English F.</div><h3>Practice reading</h3><div class="example"><strong>はは</strong><p>haha · mother</p></div><div class="example"><strong>ほし</strong><p>hoshi · star</p></div>`,tasks:["Read は・ひ・ふ・へ・ほ aloud three times.","Write the H row five times each.","Practice the soft sound of ふ.","Read はは and ほし aloud."]},
+ {id:"lesson8",title:"Hiragana: The M and Y rows",focus:"ま行・や行",description:"Learn two more rows and practice combining familiar sounds.",body:`<p class="empty">M row:</p><div class="course-grid"><div class="course-tile"><div class="jp">ま</div><strong>ma</strong></div><div class="course-tile"><div class="jp">み</div><strong>mi</strong></div><div class="course-tile"><div class="jp">む</div><strong>mu</strong></div><div class="course-tile"><div class="jp">め</div><strong>me</strong></div><div class="course-tile"><div class="jp">も</div><strong>mo</strong></div></div><p class="empty">Y row (there are only three basic characters):</p><div class="course-grid"><div class="course-tile"><div class="jp">や</div><strong>ya</strong></div><div class="course-tile"><div class="jp">ゆ</div><strong>yu</strong></div><div class="course-tile"><div class="jp">よ</div><strong>yo</strong></div></div><div class="example"><strong>ゆめ</strong><p>yume · dream</p></div><div class="example"><strong>やま</strong><p>yama · mountain</p></div>`,tasks:["Read ま・み・む・め・も aloud three times.","Read や・ゆ・よ aloud three times.","Write both rows five times each.","Read ゆめ and やま aloud."]},
+ {id:"lesson9",title:"Hiragana: The R and W rows",focus:"ら行・わ行・ん",description:"Complete the basic hiragana chart with the final sounds.",body:`<p class="empty">R row:</p><div class="course-grid"><div class="course-tile"><div class="jp">ら</div><strong>ra</strong></div><div class="course-tile"><div class="jp">り</div><strong>ri</strong></div><div class="course-tile"><div class="jp">る</div><strong>ru</strong></div><div class="course-tile"><div class="jp">れ</div><strong>re</strong></div><div class="course-tile"><div class="jp">ろ</div><strong>ro</strong></div></div><p class="empty">Final basic characters:</p><div class="course-grid"><div class="course-tile"><div class="jp">わ</div><strong>wa</strong></div><div class="course-tile"><div class="jp">を</div><strong>o / wo</strong></div><div class="course-tile"><div class="jp">ん</div><strong>n</strong></div></div><div class="notice">The Japanese R sound is a light tap, between an English R and L. を is mostly used as a grammar particle and is usually pronounced “o.”</div>`,tasks:["Read ら・り・る・れ・ろ aloud three times.","Read わ・を・ん aloud three times.","Write the final basic characters five times each.","Review all hiragana rows learned so far."]},
+ {id:"lesson10",title:"Hiragana: First full-chart review",focus:"Reading practice",description:"Bring the basic hiragana rows together and read short words confidently.",body:`<p class="empty">You have now met all 46 basic hiragana characters. This lesson is about recognizing them in mixed order instead of relying on the chart.</p><div class="example"><strong>さくら</strong><p>sakura · cherry blossom</p></div><div class="example"><strong>ありがとう</strong><p>arigatou · thank you</p></div><div class="example"><strong>おはよう</strong><p>ohayou · good morning</p></div><div class="notice">When reading, move sound by sound from left to right. Do not add extra vowel sounds between characters.</div>`,tasks:["Review all 46 basic hiragana in random order.","Read さくら, ありがとう, and おはよう.","Write five words using only hiragana.","Complete a mixed hiragana recognition review."]}
 ];
+function currentLessonIndex(){return curriculum.findIndex(lesson=>!state.completedLessons.includes(lesson.id))<0?curriculum.length:curriculum.findIndex(lesson=>!state.completedLessons.includes(lesson.id));}
+function currentLesson(){return curriculum[currentLessonIndex()]||null;}
+function lessonTasks(lesson=currentLesson()){if(!lesson)return [];if(!Array.isArray(state.assignmentProgress[lesson.id]))state.assignmentProgress[lesson.id]=[false,false,false,false];return state.assignmentProgress[lesson.id];}
+function assignmentTotals(){let done=0,total=0;curriculum.forEach(lesson=>{const a=state.assignmentProgress[lesson.id]||[];done+=a.filter(Boolean).length;total+=lesson.tasks.length;});return {done,total};}
 const titles={
  dashboard:["Dashboard","Your learning journey starts here."],
  curriculum:["Courses & Placement","Your five foundation courses and individual starting points."],
@@ -574,13 +571,37 @@ function submitPlacement(id){
  renderCourses();
 }
 function renderTasks(){
- const html=tasks.map((t,i)=>`<label class="task ${state.tasks[i]?"done":""}"><input type="checkbox" data-task="${i}" ${state.tasks[i]?"checked":""}><span>${t}</span></label>`).join("");
- document.getElementById("taskList").innerHTML=html;
- document.getElementById("dashboardTasks").innerHTML=html;
+ const lesson=currentLesson();
+ const host=document.getElementById("taskList");
+ const dashboard=document.getElementById("dashboardTasks");
+ if(!lesson){const done='<p class="empty">All current foundation assignments are complete. Your next course unit will appear here when it is added.</p>';host.innerHTML=done;dashboard.innerHTML=done;return;}
+ const values=lessonTasks(lesson);
+ const html=lesson.tasks.map((t,i)=>`<label class="task ${values[i]?"done":""}"><input type="checkbox" data-task="${i}" ${values[i]?"checked":""}><span>${t}</span></label>`).join("");
+ host.innerHTML=`<p class="empty">Lesson ${currentLessonIndex()+1} · ${lesson.title}</p>${html}`;
+ dashboard.innerHTML=html;
  document.querySelectorAll("[data-task]").forEach(c=>c.addEventListener("change",e=>{
-  state.tasks[Number(e.target.dataset.task)]=e.target.checked;save();renderTasks();
+  const active=currentLesson();if(!active)return;
+  lessonTasks(active)[Number(e.target.dataset.task)]=e.target.checked;save();renderTasks();renderLesson();
  }));
 }
+function renderLesson(){
+ const host=document.getElementById("lessonContent");
+ const index=currentLessonIndex();
+ const lesson=curriculum[index];
+ if(!lesson){host.innerHTML=`<div class="lesson-box"><span class="pill green">FOUNDATION UNIT COMPLETE</span><h2>You've completed the basic hiragana pathway!</h2><p class="empty">Your completed lessons and assignments are saved. The next unit can build on this foundation.</p></div>`;return;}
+ const done=lessonTasks(lesson).filter(Boolean).length;
+ const complete=state.completedLessons.includes(lesson.id);
+ host.innerHTML=`<div class="lesson-box"><div class="eyebrow">LESSON ${index+1} · ${lesson.focus.toUpperCase()}</div><h2>${lesson.title}</h2><p class="empty">${lesson.description}</p>${lesson.body}<div class="notice">Class routine: study the lesson, complete all four assignments, then mark the lesson complete to unlock the next one.</div><div style="margin-top:18px"><button class="action" id="completeLesson" ${done<lesson.tasks.length?"disabled":""}>${complete?"Lesson completed ✓":"Complete lesson & unlock next"}</button><p class="empty" id="lessonMessage">${done<lesson.tasks.length?`Complete all four assignments to unlock the next lesson (${done}/4 done).`:"All assignments complete. You're ready to finish this lesson."}</p></div></div><div class="lesson-box"><div class="eyebrow">YOUR COURSE PROGRESS</div><h3>${state.completedLessons.length} of ${curriculum.length} lessons completed</h3><div class="progress"><span style="width:${Math.round(state.completedLessons.length/curriculum.length*100)}%"></span></div><p class="empty">Completed lessons stay saved. Your next lesson appears automatically after you finish this one.</p></div>`;
+ const button=document.getElementById("completeLesson");
+ button.addEventListener("click",()=>{
+  const active=currentLesson();if(!active)return;
+  if(lessonTasks(active).some(v=>!v))return;
+  if(!state.completedLessons.includes(active.id))state.completedLessons.push(active.id);
+  state.lesson=state.completedLessons.includes("lesson1");
+  save();renderLesson();renderTasks();
+ });
+}
+
 function updateProfile(){
  const p=state.profile;
  const name=p.name.trim()||"Student";
@@ -595,25 +616,26 @@ function updateProfile(){
  document.getElementById("profileSemesterInput").value=p.semester;
 }
 function updateProgressReport(){
- const done=state.tasks.filter(Boolean).length;
- const pct=Math.round(((done+(state.lesson?1:0))/5)*100);
+ const totals=assignmentTotals();
+ const lessonsDone=state.completedLessons.length;
+ const pct=Math.round(((lessonsDone+totals.done/4)/curriculum.length)*100);
  const avg=state.exams.length?Math.round(state.exams.reduce((a,b)=>a+b.score,0)/state.exams.length):null;
  const attendance=state.attendance.length;
  document.getElementById("reportCourse").textContent=pct+"%";
- document.getElementById("reportAssignments").textContent=done+"/4";
+ document.getElementById("reportAssignments").textContent=totals.done+"/"+totals.total;
  document.getElementById("reportAverage").textContent=avg===null?"—":avg+"%";
  document.getElementById("reportAttendance").textContent=attendance;
  document.getElementById("profileProgressBar").style.width=pct+"%";
  document.getElementById("profileProgressText").textContent=pct+"%";
  const rows=[
-  ["Lessons",state.lesson?"1 of 1 completed":"0 of 1 completed",state.lesson?"Completed":"In progress"],
-  ["Assignments",`${done} of 4 completed`,done===4?"Completed":done?"In progress":"Not started"],
+  ["Lessons",`${lessonsDone} of ${curriculum.length} completed`,lessonsDone===curriculum.length?"Completed":lessonsDone?"In progress":"Not started"],
+  ["Assignments",`${totals.done} of ${totals.total} completed`,totals.done===totals.total?"Completed":totals.done?"In progress":"Not started"],
   ["Examinations",avg===null?"No exams submitted":`${state.exams.length} completed · ${avg}% average`,avg===null?"Not started":"Recorded"],
   ["Placement assessments",`${Object.keys(state.placements).length} of 5 completed`,Object.keys(state.placements).length===5?"Completed":Object.keys(state.placements).length?"In progress":"Not started"],
   ["Attendance",`${attendance} check-in${attendance===1?"":"s"}`,attendance?"Recorded":"No records yet"]
  ];
  document.getElementById("reportRows").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2]==="Completed"||r[2]==="Recorded"?"green":""}">${r[2]}</span></td></tr>`).join("");
- const areas=[ ["Lessons",state.lesson?100:0], ["Assignments",Math.round(done/4*100)], ["Examinations",avg===null?0:avg], ["Attendance",attendance?100:0] ];
+ const areas=[ ["Lessons",Math.round(lessonsDone/curriculum.length*100)], ["Assignments",Math.round(totals.done/totals.total*100)], ["Examinations",avg===null?0:avg], ["Attendance",attendance?100:0] ];
  document.getElementById("progressBreakdown").innerHTML=areas.map(([name,value])=>`<div class="progress-row"><div class="progress-row-head"><strong>${name}</strong><span>${value}%</span></div><div class="progress"><span style="width:${value}%"></span></div></div>`).join("");
 }
 document.getElementById("saveProfile").addEventListener("click",()=>{
@@ -621,10 +643,11 @@ document.getElementById("saveProfile").addEventListener("click",()=>{
  save();updateProfile();document.getElementById("profileMessage").textContent="Profile saved successfully.";
 });
 function updateDashboard(){
- const done=state.tasks.filter(Boolean).length;
- document.getElementById("assignmentCount").textContent=done+"/4";
- document.getElementById("lessonCount").textContent=state.lesson?"1":"0";
- const pct=Math.round(((done+(state.lesson?1:0))/5)*100);
+ const totals=assignmentTotals();
+ const lessonsDone=state.completedLessons.length;
+ document.getElementById("assignmentCount").textContent=totals.done+"/"+totals.total;
+ document.getElementById("lessonCount").textContent=String(lessonsDone);
+ const pct=Math.round(((lessonsDone+totals.done/4)/curriculum.length)*100);
  document.getElementById("courseProgress").style.width=pct+"%";
  document.getElementById("progressText").textContent=pct+"% complete";
  const avg=state.exams.length?Math.round(state.exams.reduce((a,b)=>a+b.score,0)/state.exams.length)+"%":"—";
@@ -643,11 +666,7 @@ document.getElementById("checkInButton").addEventListener("click",()=>{
   renderAttendance();
  }
 });
-document.getElementById("completeLesson").addEventListener("click",()=>{
- state.lesson=true;save();
- document.getElementById("completeLesson").textContent="Lesson completed ✓";
- document.getElementById("lessonMessage").textContent="Great work! Your lesson has been recorded.";
-});
+
 const questions=[
  {q:"Which writing system is commonly used for foreign words?",a:["Hiragana","Katakana","Kanji"],correct:1},
  {q:"What does 水 mean?",a:["Book","Water","School"],correct:1},
@@ -667,21 +686,20 @@ document.getElementById("submitQuiz").addEventListener("click",()=>{
  if(answered!==questions.length){result.textContent=`You've answered ${answered} of ${questions.length} questions. Finish all questions before submitting.`;return;}
  const percent=Math.round(score/questions.length*100);
  state.exams.push({name:"Foundation Diagnostic Quiz",score:percent});
- state.tasks[3]=true;
- save();renderTasks();
+ if(!Array.isArray(state.assignmentProgress.lesson1))state.assignmentProgress.lesson1=[false,false,false,false];
+ state.assignmentProgress.lesson1[3]=true;
+ save();renderTasks();renderLesson();
  result.innerHTML=`<strong>Assessment submitted: ${score}/${questions.length} (${percent}%).</strong><br>${percent>=80?"Excellent work! You're building a strong foundation.":percent>=60?"Good effort! Review the lesson and keep practicing.":"That's what practice is for. Review the lesson and try again next time."}<br>Your result has been added to your gradebook.`;
  document.getElementById("submitQuiz").disabled=true;
 });
 renderCourses();
+renderLesson();
 renderTasks();
 updateDashboard();
 updateProfile();
 updateProgressReport();
 renderAttendance();
-if(state.lesson){
- document.getElementById("completeLesson").textContent="Lesson completed ✓";
- document.getElementById("lessonMessage").textContent="Great work! Your lesson has been recorded.";
-}
+
 </script>
 </body>
 </html>
