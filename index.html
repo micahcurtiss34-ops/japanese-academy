@@ -518,6 +518,13 @@ function makeKanaQuestions(script){
  const combos=script==='hiragana'?['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ','にゃ','ひゃ','みゅ','りょ']:['キャ','キュ','キョ','シャ','シュ','ショ','チャ','チュ','チョ','ニャ','ヒャ','ミュ','リョ'];
  const comboSounds=['kya','kyu','kyo','sha','shu','sho','cha','chu','cho','nya','hya','myu','ryo'];
  combos.forEach((ch,i)=>{const a=[comboSounds[i],comboSounds[(i+1)%13],comboSounds[(i+4)%13],comboSounds[(i+8)%13]];questions.push({q:`Read ${ch} as one combined sound. Which is it?`,a,c:0});});
+ // Randomize the full katakana question sequence so it cannot be answered by following the chart.
+ if(script==='katakana'){
+  for(let i=questions.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [questions[i],questions[j]]=[questions[j],questions[i]];
+  }
+ }
  return questions;
 }
 courseData.hiragana.questions=makeKanaQuestions('hiragana');
